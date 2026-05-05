@@ -1,86 +1,231 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Bluesky Amazon Deals</title>
+  <meta charset="UTF-8" />
+  <title>Bluesky Product Feed</title>
+
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 850px;
-      margin: 40px auto;
-      background: #f7f7f7;
-      color: #222;
+      background: #f5f7fb;
+      margin: 0;
+      color: #1f2937;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr 260px;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .sidebar, .rightbar, .main {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      padding: 18px;
+    }
+
+    .sidebar, .rightbar {
+      height: fit-content;
+      position: sticky;
+      top: 20px;
     }
 
     h1 {
-      text-align: center;
+      margin-top: 0;
+      font-size: 24px;
+    }
+
+    .menu-item {
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .menu-item:hover {
+      background: #f1f5f9;
     }
 
     .controls {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
     }
 
-    input {
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
       padding: 10px;
-      width: 300px;
-      max-width: 90%;
-      margin-right: 8px;
-    }
-
-    button {
-      padding: 10px 15px;
-      cursor: pointer;
-      border: none;
+      font-size: 15px;
+      border: 1px solid #ccc;
       border-radius: 6px;
-      background: #0077cc;
-      color: white;
-      margin-top: 10px;
+      margin-top: 6px;
     }
 
-    .post {
-      background: white;
-      border: 1px solid #ddd;
-      padding: 18px;
-      margin: 14px 0;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-
-    .post h3 {
+    .controls input {
+      flex: 1;
       margin-top: 0;
     }
 
-    a {
-      color: #0077cc;
-      word-break: break-all;
+    button {
+      padding: 12px 18px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     #message {
-      margin: 15px 0;
+      margin-bottom: 15px;
       color: #555;
+    }
+
+    #results {
+      max-height: 750px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .post {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      background: #fff;
+    }
+
+    .author {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .text {
+      white-space: pre-line;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .post img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    .link-card {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 12px;
+      background: #fafafa;
+    }
+
+    .link-card-content {
+      padding: 12px;
+    }
+
+    .link-card-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .link-card-desc {
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .link-card a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .placeholder-box {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar, .rightbar {
+        position: static;
+      }
     }
   </style>
 </head>
 
 <body>
-  <h1>Bluesky Amazon Deals</h1>
+  <div class="layout">
 
-  <div class="controls">
-    <input id="handle" value="skyshop.bsky.social">
-    <button onclick="loadPosts()">Load Posts</button>
-    <div id="message"></div>
+    <aside class="sidebar">
+      <h2>Menu</h2>
+      <div class="menu-item">Home</div>
+      <div class="menu-item">Product Feed</div>
+      <div class="menu-item">Saved Posts</div>
+      <div class="menu-item">Settings</div>
+    </aside>
+
+    <main class="main">
+      <h1>Bluesky Product Feed</h1>
+
+      <div class="controls">
+        <input id="handle" value="skyshop.bsky.social" />
+        <button onclick="loadPosts()">Load Posts</button>
+      </div>
+
+      <div id="message"></div>
+      <div id="results"></div>
+    </main>
+
+    <aside class="rightbar">
+      <h2>Filters</h2>
+
+      <div class="placeholder-box">
+        <label>Website</label>
+        <select id="websiteFilter" onchange="applyFilters()">
+          <option value="">All websites</option>
+          <option value="amazon.com">Amazon.com</option>
+        </select>
+      </div>
+
+      <div class="placeholder-box">
+        <label>Brand</label>
+        <input id="brandFilter" placeholder="Example: KASENTEX" oninput="applyFilters()" />
+      </div>
+
+      <div class="placeholder-box">
+        <label>Max Price</label>
+        <input id="priceFilter" type="number" placeholder="Example: 50" oninput="applyFilters()" />
+      </div>
+
+      <h2>Info</h2>
+      <div class="placeholder-box">
+        This page loads public Bluesky posts and displays product cards with images and link previews.
+      </div>
+    </aside>
+
   </div>
 
-  <div id="results"></div>
-
-  <button onclick="showMore()">Show 5 More</button>
-
   <script>
-    let allPosts = [];
-    let shown = 0;
+    let allFilteredPosts = [];
 
     async function loadPosts() {
       const handle = document.getElementById("handle").value.trim();
@@ -88,87 +233,111 @@
       const message = document.getElementById("message");
 
       results.innerHTML = "";
-      message.textContent = "Loading posts...";
-      allPosts = [];
-      shown = 0;
+      message.innerText = "Loading posts...";
 
       try {
-        const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${handle}&limit=50`;
+        const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${handle}&limit=100`;
         const res = await fetch(url);
         const data = await res.json();
 
-        allPosts = data.feed
-          .map(item => item.post.record.text)
-          .filter(text => {
-            const hasAmazon = /amazon\.com|amz\.to|a\.co/i.test(text);
-            const hasFormat =
-              /Item:/i.test(text) &&
-              /Price:/i.test(text) &&
-              /Brand:/i.test(text) &&
-              /Shop:/i.test(text);
-
-            return hasAmazon && hasFormat;
-          })
-          .map(parseDealPost);
-
-        if (allPosts.length === 0) {
-          message.textContent = "No matching Amazon deal posts found.";
+        if (!data.feed || data.feed.length === 0) {
+          message.innerText = "No posts found.";
           return;
         }
 
-        message.textContent = `Found ${allPosts.length} matching posts.`;
-        showMore();
+        allFilteredPosts = data.feed.filter(item => {
+          const text = item.post.record.text || "";
+
+          return (
+            text.includes("Item:") &&
+            text.includes("Price:") &&
+            text.includes("Brand:") &&
+            text.includes("Shop:")
+          );
+        });
+
+        applyFilters();
 
       } catch (error) {
+        message.innerText = "Something went wrong. Please check the handle or try again.";
         console.error(error);
-        message.textContent = "Something went wrong. Check the handle or refresh the page.";
       }
     }
 
-    function parseDealPost(text) {
-      return {
-        item: getLineValue(text, "Item"),
-        price: getLineValue(text, "Price"),
-        brand: getLineValue(text, "Brand"),
-        shop: getLineValue(text, "Shop"),
-        raw: text
-      };
+    function applyFilters() {
+      const website = document.getElementById("websiteFilter").value.toLowerCase();
+      const brand = document.getElementById("brandFilter").value.toLowerCase();
+      const maxPrice = parseFloat(document.getElementById("priceFilter").value);
+
+      const filtered = allFilteredPosts.filter(item => {
+        const text = item.post.record.text || "";
+        const lowerText = text.toLowerCase();
+
+        const matchesWebsite = !website || lowerText.includes(website);
+        const matchesBrand = !brand || lowerText.includes("brand: " + brand);
+
+        const priceMatch = text.match(/Price:\s*\$?([\d.]+)/i);
+        const price = priceMatch ? parseFloat(priceMatch[1]) : null;
+        const matchesPrice = isNaN(maxPrice) || (price !== null && price <= maxPrice);
+
+        return matchesWebsite && matchesBrand && matchesPrice;
+      });
+
+      renderPosts(filtered);
     }
 
-    function getLineValue(text, label) {
-      const regex = new RegExp(label + ":\\s*(.*)", "i");
-      const match = text.match(regex);
-      return match ? match[1].trim() : "";
-    }
-
-    function showMore() {
+    function renderPosts(posts) {
       const results = document.getElementById("results");
       const message = document.getElementById("message");
 
-      const nextPosts = allPosts.slice(shown, shown + 5);
+      results.innerHTML = "";
+      message.innerText = `Showing ${posts.length} matching posts.`;
 
-      if (nextPosts.length === 0) {
-        if (allPosts.length > 0) {
-          message.textContent = "No more posts to show.";
-        }
-        return;
-      }
+      posts.forEach(item => {
+        const post = item.post;
+        const text = post.record.text || "";
+        const author = post.author.displayName || post.author.handle || "Unknown";
+        const handle = post.author.handle || "";
 
-      nextPosts.forEach(post => {
-        const div = document.createElement("div");
-        div.className = "post";
-
-        div.innerHTML = `
-          <h3>${post.item}</h3>
-          <p><strong>Price:</strong> ${post.price}</p>
-          <p><strong>Brand:</strong> ${post.brand}</p>
-          <p><strong>Shop:</strong> <a href="${post.shop}" target="_blank">${post.shop}</a></p>
+        let html = `
+          <div class="post">
+            <div class="author">${escapeHtml(author)} @${escapeHtml(handle)}</div>
+            <div class="text">${escapeHtml(text)}</div>
         `;
 
-        results.appendChild(div);
-      });
+        if (post.embed && post.embed.images) {
+          post.embed.images.forEach(img => {
+            html += `<img src="${img.fullsize}" alt="Post image">`;
+          });
+        }
 
-      shown += 5;
+        if (post.embed && post.embed.external) {
+          const ext = post.embed.external;
+
+          html += `
+            <div class="link-card">
+              ${ext.thumb ? `<img src="${ext.thumb}" alt="Link preview image">` : ""}
+              <div class="link-card-content">
+                <div class="link-card-title">${escapeHtml(ext.title || "")}</div>
+                <div class="link-card-desc">${escapeHtml(ext.description || "")}</div>
+                <a href="${ext.uri}" target="_blank">Open Link</a>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `</div>`;
+        results.innerHTML += html;
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
     }
   </script>
 </body>
